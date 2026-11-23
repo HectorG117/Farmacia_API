@@ -3,8 +3,8 @@
 namespace App\Http\Controllers\Api\V1\Client;
 
 use App\Http\Controllers\Controller;
-use App\Http\Requests\PedidoStoreRequest;
-use App\Http\Resources\PedidoResource;
+use App\Http\Requests\Client\StorePedidoRequest;
+use App\Http\Resources\Client\PedidoResource;
 use App\Models\Pedido;
 use Illuminate\Foundation\Auth\Access\AuthorizesRequests;
 use Illuminate\Http\JsonResponse;
@@ -31,12 +31,12 @@ class PedidoController extends Controller
      * Crea un nuevo pedido asignando el user_id desde el backend.
      * Endpoint: POST /api/v1/client/mis-registros
      */
-    public function store(PedidoStoreRequest $request): JsonResponse
+    public function store(StorePedidoRequest $request): JsonResponse
     {
         $pedido = $request->user()->pedidos()->create([
-            'concepto' => $request->concepto,
-            'monto'    => $request->monto,
-            'detalles' => $request->detalles,
+            'producto' => $request->validated('producto'),
+            'monto'    => $request->validated('monto'),
+            'detalles' => $request->validated('detalles'),
             'estado'   => 'pendiente',
         ]);
 
@@ -67,7 +67,7 @@ class PedidoController extends Controller
     {
         $this->authorize('update', $pedido);
 
-        $pedido->update($request->only(['concepto', 'monto', 'detalles']));
+        $pedido->update($request->only(['producto', 'monto', 'detalles']));
 
         return response()->json([
             'message' => 'Pedido actualizado correctamente.',

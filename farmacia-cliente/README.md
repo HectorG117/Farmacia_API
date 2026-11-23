@@ -1,68 +1,96 @@
-# Farmacia Vital · Cliente público (Actividad 5.3)
+<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
 
-Aplicación **React + Vite** independiente para el **cliente final / público general**.
-Consume los endpoints públicos del Área del Cliente de `Farmacia API` (Laravel) con **Axios**,
-**sin tokens ni inicio de sesión**.
+<p align="center">
+<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
+<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
+<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
+<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
+</p>
 
-## Puesta en marcha
+## Acceso administrativo
 
-1. Backend (carpeta `Farmacia API`):
-   ```bash
-   php artisan storage:link   # solo la primera vez
-   php artisan serve          # http://localhost:8000
-   ```
-2. Cliente (esta carpeta):
-   ```bash
-   npm install
-   npm run dev                # http://localhost:5173
-   ```
+El panel utiliza el guardia de sesión `admin`, independiente del guardia `web`. Para instalar la tabla de administradores:
 
-La URL base se configura en `.env`:
-```
-VITE_API_URL=http://localhost:8000/api/v1/client/
+```bash
+php artisan migrate
 ```
 
-## Endpoints consumidos (todos GET, sin `Authorization: Bearer`)
+Crea la primera cuenta desde Tinker; el modelo almacena la contraseña como hash:
 
-| Método del servicio            | Endpoint                         | Uso                                   |
-|--------------------------------|----------------------------------|---------------------------------------|
-| `getCatalogoPublico()`         | `/api/v1/client/catalogo`        | Cuadrícula del catálogo               |
-| `getDetalleRecurso(id)`        | `/api/v1/client/catalogo/{id}`   | Detalle, galería y relacionados       |
-| `getInformacionSecciones()`    | `/api/v1/client/informacion`     | Contadores, categorías, avisos, servicios y especialidades |
-
-En `routes/api.php` las tres rutas están en el bloque *Endpoints Públicos* del prefijo `client`,
-**fuera** del grupo `Route::middleware('auth:sanctum')`.
-
-## Estructura
-
-```
-src/
-├─ api/
-│  ├─ http.js                     Instancia de Axios (baseURL desde .env, sin token)
-│  ├─ clientePublicoService.js    getCatalogoPublico / getDetalleRecurso / getInformacionSecciones
-│  ├─ imagenes.js                 Mapeo de rutas de imagen de Laravel -> URL real del backend
-│  └─ errores.js                  Normaliza 404 / 500 / sin conexión
-├─ hooks/usePeticion.js           Estado { datos, cargando, error, recargar }
-├─ components/                    Layout, ProductCard, ImagenSegura, Skeletons, Spinner, Estados
-├─ views/
-│  ├─ HomeView.jsx                Landing con datos dinámicos
-│  ├─ CatalogView.jsx             Catálogo general (grid, búsqueda, filtros, orden)
-│  ├─ ProductDetailView.jsx       Detalle por ID con galería y visor ampliado
-│  ├─ AboutView.jsx               Información dinámica (cifras, categorías, servicios, especialidades)
-│  └─ NotFoundView.jsx
-└─ utils/formato.js
+```bash
+php artisan tinker
 ```
 
-## Requisitos de la actividad cubiertos
+```php
+use App\Models\Administrador;
+use Illuminate\Support\Facades\Hash;
 
-- **Proyecto independiente** con su propio `package.json`, fuera del backend.
-- **Servicio HTTP** con los tres métodos solicitados y validación de estado 200.
-- **Mapeo de imágenes**: la API arma `imagen_url` con `APP_URL` (`http://localhost`), que no
-  coincide con `php artisan serve` (`:8000`). `imagenes.js` reubica esas URLs sobre el origen real
-  de la API y reconstruye rutas relativas (`/storage/...`, `pictures/...`).
-- **Estados de carga**: skeletons en tarjetas, categorías, cifras y detalle; spinner en Nosotros;
-  shimmer en cada imagen mientras descarga.
-- **Errores HTTP**: 404 (producto inexistente o ID inválido), 500+ (error del servidor) y
-  sin conexión, con botón *Reintentar*.
-- **Contingencia**: "No hay productos disponibles en este momento" si el catálogo viene vacío.
-- **Imagen placeholder** (`public/placeholder.svg`) cuando la URL falla o no existe.
+Administrador::create([
+    'nombre_completo' => 'Nombre del administrador',
+    'nombre_usuario' => 'admin',
+    'password' => Hash::make('reemplaza-por-una-contrasena-segura'),
+    'activo' => true,
+]);
+```
+
+Abre `/admin/login` para iniciar sesión. El catálogo de productos y sus detalles son públicos; el panel y las operaciones de administración requieren un administrador activo. Para cerrar sesión, utiliza el botón del panel.
+
+En producción, configura HTTPS y no guardes contraseñas reales ni credenciales en el repositorio.
+
+## About Laravel
+
+Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+
+- [Simple, fast routing engine](https://laravel.com/docs/routing).
+- [Powerful dependency injection container](https://laravel.com/docs/container).
+- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
+- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
+- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
+- [Robust background job processing](https://laravel.com/docs/queues).
+- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+
+Laravel is accessible, powerful, and provides tools required for large, robust applications.
+
+## Learning Laravel
+
+Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
+
+You may also try the [Laravel Bootcamp](https://bootcamp.laravel.com), where you will be guided through building a modern Laravel application from scratch.
+
+If you don't feel like reading, [Laracasts](https://laracasts.com) can help. Laracasts contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+
+## Laravel Sponsors
+
+We would like to extend our thanks to the following sponsors for funding Laravel development. If you are interested in becoming a sponsor, please visit the [Laravel Partners program](https://partners.laravel.com).
+
+### Premium Partners
+
+- **[Vehikl](https://vehikl.com/)**
+- **[Tighten Co.](https://tighten.co)**
+- **[WebReinvent](https://webreinvent.com/)**
+- **[Kirschbaum Development Group](https://kirschbaumdevelopment.com)**
+- **[64 Robots](https://64robots.com)**
+- **[Curotec](https://www.curotec.com/services/technologies/laravel/)**
+- **[Cyber-Duck](https://cyber-duck.co.uk)**
+- **[DevSquad](https://devsquad.com/hire-laravel-developers)**
+- **[Jump24](https://jump24.co.uk)**
+- **[Redberry](https://redberry.international/laravel/)**
+- **[Active Logic](https://activelogic.com)**
+- **[byte5](https://byte5.de)**
+- **[OP.GG](https://op.gg)**
+
+## Contributing
+
+Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+
+## Code of Conduct
+
+In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+
+## Security Vulnerabilities
+
+If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+
+## License
+
+The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).

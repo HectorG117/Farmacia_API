@@ -3,8 +3,8 @@
 namespace App\Http\Controllers\Api\V1\Client;
 
 use App\Http\Controllers\Controller;
-use App\Http\Requests\UpdateProfileRequest;
-use App\Http\Resources\UserResource;
+use App\Http\Requests\Client\UpdateProfileRequest;
+use App\Http\Resources\Client\UserResource;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
