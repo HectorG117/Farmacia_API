@@ -2,11 +2,13 @@
 
 use App\Http\Controllers\AdminRecordController;
 use App\Http\Controllers\Api\V1;
+use App\Http\Controllers\Api\V1\Client\AgendaController as ClientAgendaController;
 use App\Http\Controllers\Api\V1\Client\AuthController as ClientAuthController;
 use App\Http\Controllers\Api\V1\Client\CatalogoController as ClientCatalogoController;
 use App\Http\Controllers\Api\V1\Client\InformacionController as ClientInformacionController;
 use App\Http\Controllers\Api\V1\Client\PedidoController as ClientPedidoController;
 use App\Http\Controllers\Api\V1\Client\ProfileController as ClientProfileController;
+use App\Http\Controllers\Api\V1\Client\RecetaPublicaController as ClientRecetaPublicaController;
 use App\Http\Controllers\CitaController;
 use App\Http\Controllers\EspecialidadController;
 use App\Http\Controllers\ExpedienteMedicoController;
@@ -49,6 +51,14 @@ Route::prefix('v1')->middleware('api.v1')->group(function () {
         Route::get('/catalogo', [ClientCatalogoController::class, 'index']);
         Route::get('/catalogo/{id}', [ClientCatalogoController::class, 'show'])->whereNumber('id');
         Route::get('/informacion', [ClientInformacionController::class, 'index']);
+
+        // Actividad 5.7: carrito, lista de deseos (recetas) y agenda de citas sin autenticación
+        Route::get('/catalogo/lote', [ClientCatalogoController::class, 'lote']);
+        Route::get('/medicos', [ClientAgendaController::class, 'medicos']);
+        Route::get('/medicos/{id}', [ClientAgendaController::class, 'medico'])->whereNumber('id');
+        Route::get('/medicos/{id}/disponibilidad', [ClientAgendaController::class, 'disponibilidad'])->whereNumber('id');
+        Route::post('/recetas/consulta', [ClientRecetaPublicaController::class, 'consultar'])
+            ->middleware('throttle:10,1,consulta-receta');
 
         // --- Endpoints Privados / Protección Sanctum ---
         Route::middleware('auth:sanctum')->group(function () {

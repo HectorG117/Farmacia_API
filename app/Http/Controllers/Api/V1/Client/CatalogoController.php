@@ -7,6 +7,7 @@ use App\Http\Resources\AdminProductoResource;
 use App\Models\Producto;
 use App\Support\RespuestaApi;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
 
 /**
  * Catálogo público del Área del Cliente (Actividad 4.4 / 5.3).
@@ -26,6 +27,39 @@ class CatalogoController extends Controller
         return response()->json([
             'data' => AdminProductoResource::collection($productos),
         ], 200);
+    }
+
+    /**
+     * Actividad 5.7: consulta varios productos por ID en una sola petición.
+     * Endpoint: GET /api/v1/client/catalogo/lote?ids=3,7,12
+     *
+     * El carrito y la lista de deseos del cliente solo guardan identificadores;
+     * con este endpoint recuperan nombre, imagen, precio y existencias ACTUALES.
+     * "faltantes" indica los IDs que ya no existen (eliminados del catálogo).
+     */
+    public function lote(Request $request): JsonResponse
+    {
+        $ids = collect(explode(',', (string) $request->query('ids', '')))
+            ->map(fn ($id) => trim($id))
+            ->filter(fn ($id) => ctype_digit($id) && (int) $id > 0)
+            ->map(fn ($id) => (int) $id)
+            ->unique()
+            ->take(100)
+            ->values();
+
+        if ($ids->isEmpty()) {
+            return RespuestaApi::error('Indica al menos un ID de producto válido', 422, [
+                'ids' => ['Envía los IDs separados por comas, por ejemplo ?ids=1,2,3'],
+            ]);
+        }
+
+        $productos = Producto::whereIn('id', $ids)->get();
+        $encontrados = $productos->pluck('id')->all();
+
+        return RespuestaApi::exito('Productos consultados', [
+            'productos' => AdminProductoResource::collection($productos)->resolve(),
+            'faltantes' => $ids->reject(fn ($id) => in_array($id, $encontrados, true))->values(),
+        ]);
     }
 
     /**
