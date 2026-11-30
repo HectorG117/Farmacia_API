@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Api\V1\Client;
 use App\Http\Controllers\Controller;
 use App\Models\Cita;
 use App\Models\Medico;
+use App\Models\Reservacion;
 use App\Support\RespuestaApi;
 use Carbon\Carbon;
 use Illuminate\Http\JsonResponse;
@@ -120,6 +121,16 @@ class AgendaController extends Controller
             ->whereDate('fecha', $fecha->toDateString())
             ->pluck('hora')
             ->map(fn ($hora) => substr((string) $hora, 0, 5))
+            ->merge(
+                Reservacion::query()
+                    ->where('medico_id', $medico->id_medico)
+                    ->whereDate('fecha', $fecha->toDateString())
+                    ->where('estado', '!=', 'Cancelada')
+                    ->pluck('hora')
+                    ->map(fn ($hora) => substr((string) $hora, 0, 5))
+            )
+            ->unique()
+            ->values()
             ->all();
 
         $ahora = now(self::ZONA);

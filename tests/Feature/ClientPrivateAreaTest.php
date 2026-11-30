@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Models\User;
+use App\Models\Producto;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Hash;
 use Tests\TestCase;
@@ -55,6 +56,12 @@ class ClientPrivateAreaTest extends TestCase
             'monto' => 25.00,
             'estado' => 'pendiente',
         ]);
+        $producto = Producto::create([
+            'nombre' => 'Producto de pedido',
+            'precio' => 7.25,
+            'stock' => 3,
+            'categoria' => 'Medicamentos',
+        ]);
         $token = $cliente->createToken('client-token')->plainTextToken;
 
         $this->withToken($token)->getJson('/api/v1/client/mis-registros')
@@ -66,16 +73,15 @@ class ClientPrivateAreaTest extends TestCase
             ->assertForbidden();
 
         $creado = $this->withToken($token)->postJson('/api/v1/client/mis-registros', [
-            'producto' => 'Nueva solicitud',
-            'monto' => 7.25,
-            'detalles' => 'Creada desde el cliente',
+            'items' => [['producto_id' => $producto->id, 'cantidad' => 1]],
+            'observaciones' => 'Creada desde el cliente',
             'user_id' => $otroCliente->id,
         ])->assertCreated()->json('data');
 
         $this->assertDatabaseHas('pedidos', [
             'id' => $creado['id'],
             'user_id' => $cliente->id,
-            'producto' => 'Nueva solicitud',
+            'producto' => 'Pedido de 1 producto(s)',
         ]);
 
         $this->withToken($token)->deleteJson("/api/v1/client/mis-registros/{$registroPropio->id}")

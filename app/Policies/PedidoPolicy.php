@@ -38,7 +38,8 @@ class PedidoPolicy
      */
     public function update(User $user, Pedido $pedido): bool
     {
-        return (int) $user->id === (int) $pedido->user_id;
+        return (int) $user->id === (int) $pedido->user_id
+            && $pedido->estado === 'pendiente';
     }
 
     /**
@@ -48,7 +49,7 @@ class PedidoPolicy
     public function delete(User $user, Pedido $pedido): bool
     {
         $esPropietario = (int) $user->id === (int) $pedido->user_id;
-        $esCancelable = in_array($pedido->estado ?? 'pendiente', ['pendiente', 'registrado']);
+        $esCancelable = $pedido->estado === 'pendiente';
 
         return $esPropietario && $esCancelable;
     }

@@ -22,9 +22,10 @@ class StorePedidoRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'producto' => ['required', 'string', 'max:255'],
-            'monto' => ['required', 'numeric', 'min:0.01'],
-            'detalles' => ['nullable', 'string'],
+            'observaciones' => ['nullable', 'string', 'max:1000'],
+            'items' => ['required', 'array', 'min:1', 'max:50'],
+            'items.*.producto_id' => ['required_with:items', 'integer', 'distinct', 'exists:productos,id'],
+            'items.*.cantidad' => ['required_with:items', 'integer', 'min:1', 'max:99'],
         ];
     }
 }

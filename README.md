@@ -17,6 +17,15 @@ php artisan serve
 
 La base de datos configurada en `.env` es `farmacia_api` (créala en phpMyAdmin antes de migrar).
 
+## Interfaz web
+
+La interfaz web principal usa las vistas Blade del proyecto
+[Farmacia](https://github.com/Andyor-prog/Farmacia): catálogo en `/`, portal de paciente en
+`/cliente`, portal médico en `/doctor` y administración en `/admin`. Sus rutas web y controladores
+están separados de los endpoints JSON, que siguen disponibles bajo `/api`.
+
+Compila sus estilos y scripts desde la raíz del proyecto con `npm run build`.
+
 ## Cambios por la migración a Laravel 12
 
 - `app/Http/Kernel.php`, `app/Console/Kernel.php`, `app/Exceptions/Handler.php` y los providers de rutas/eventos/broadcast ya no existen; su configuración vive en `bootstrap/app.php`.
@@ -164,3 +173,23 @@ Imágenes: se guardan en `storage/app/public/productos` con nombre `producto_<uu
 Para enviar una imagen al actualizar se usa `POST` con el campo `_method=PATCH` (PHP no procesa archivos en `PUT`/`PATCH` reales), o el endpoint `POST /api/v1/productos/{id}/imagen`.
 
 Colección de pruebas: `FarmaciaAPI-v1.postman_collection.json`.
+
+## API v1 — Cliente final (Actividad 5.9)
+
+El registro e inicio de sesión emiten tokens Sanctum; las rutas privadas bajo `/api/v1/client`
+validan el token y vinculan pedidos, apartados, reservaciones y favoritos con el usuario
+autenticado. No se acepta un `user_id` de la petición como propietario. La interfaz web principal
+se sirve desde Laravel con las vistas Blade descritas arriba.
+
+| Operación | Endpoints privados |
+|---|---|
+| Sesión / identidad | `GET /perfil`, `POST /logout` |
+| Pedidos | `GET/POST /mis-registros`, `GET/DELETE /mis-registros/{pedido}` |
+| Apartados | `GET/POST /apartados`, `PATCH /apartados/{id}/cancelar` |
+| Reservaciones | `GET/POST /reservaciones`, `PATCH /reservaciones/{id}/cancelar` |
+| Favoritos | `GET/POST /favoritos`, `DELETE /favoritos/{producto}` |
+
+Ejecuta `php artisan migrate` para crear el detalle de pedidos y las tablas `apartados`,
+`reservaciones` y `favoritos`. Los pedidos descuentan existencias con el precio actual de la API,
+permanecen pendientes de pago y restauran el stock al cancelarse mientras sigan pendientes. No se
+integra una pasarela de pago.

@@ -57,4 +57,19 @@ class User extends Authenticatable
     {
         return $this->hasMany(Pedido::class);
     }
+
+    public function apartados(): HasMany
+    {
+        return $this->hasMany(Apartado::class);
+    }
+
+    public function reservaciones(): HasMany
+    {
+        return $this->hasMany(Reservacion::class);
+    }
+
+    public function favoritos(): HasMany
+    {
+        return $this->hasMany(Favorito::class);
+    }
 }

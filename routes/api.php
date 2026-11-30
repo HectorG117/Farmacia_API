@@ -3,12 +3,15 @@
 use App\Http\Controllers\AdminRecordController;
 use App\Http\Controllers\Api\V1;
 use App\Http\Controllers\Api\V1\Client\AgendaController as ClientAgendaController;
+use App\Http\Controllers\Api\V1\Client\ApartadoController as ClientApartadoController;
 use App\Http\Controllers\Api\V1\Client\AuthController as ClientAuthController;
 use App\Http\Controllers\Api\V1\Client\CatalogoController as ClientCatalogoController;
+use App\Http\Controllers\Api\V1\Client\FavoritoController as ClientFavoritoController;
 use App\Http\Controllers\Api\V1\Client\InformacionController as ClientInformacionController;
 use App\Http\Controllers\Api\V1\Client\PedidoController as ClientPedidoController;
 use App\Http\Controllers\Api\V1\Client\ProfileController as ClientProfileController;
 use App\Http\Controllers\Api\V1\Client\RecetaPublicaController as ClientRecetaPublicaController;
+use App\Http\Controllers\Api\V1\Client\ReservacionController as ClientReservacionController;
 use App\Http\Controllers\CitaController;
 use App\Http\Controllers\EspecialidadController;
 use App\Http\Controllers\ExpedienteMedicoController;
@@ -74,6 +77,18 @@ Route::prefix('v1')->middleware('api.v1')->group(function () {
             Route::get('/mis-registros/{pedido}', [ClientPedidoController::class, 'show']);
             Route::match(['put', 'patch'], '/mis-registros/{pedido}', [ClientPedidoController::class, 'update']);
             Route::delete('/mis-registros/{pedido}', [ClientPedidoController::class, 'destroy']);
+
+            Route::get('/apartados', [ClientApartadoController::class, 'index']);
+            Route::post('/apartados', [ClientApartadoController::class, 'store']);
+            Route::patch('/apartados/{apartado}/cancelar', [ClientApartadoController::class, 'cancelar'])->whereNumber('apartado');
+
+            Route::get('/reservaciones', [ClientReservacionController::class, 'index']);
+            Route::post('/reservaciones', [ClientReservacionController::class, 'store']);
+            Route::patch('/reservaciones/{reservacion}/cancelar', [ClientReservacionController::class, 'cancelar'])->whereNumber('reservacion');
+
+            Route::get('/favoritos', [ClientFavoritoController::class, 'index']);
+            Route::post('/favoritos', [ClientFavoritoController::class, 'store']);
+            Route::delete('/favoritos/{producto}', [ClientFavoritoController::class, 'destroy'])->whereNumber('producto');
         });
     });
 
