@@ -13,6 +13,7 @@
             ['route' => 'cliente.citas.index', 'match' => 'cliente.citas.*', 'label' => 'Mis citas'],
             ['route' => 'cliente.expedientes.index', 'match' => 'cliente.expedientes.*', 'label' => 'Mi expediente'],
             ['route' => 'cliente.recetas.index', 'match' => 'cliente.recetas.*', 'label' => 'Mis recetas'],
+            ['route' => 'cliente.pagos.index', 'match' => 'cliente.pagos.*', 'label' => 'Pagos'],
             ['route' => 'productos.index', 'match' => 'productos.*', 'label' => 'Catálogo'],
         ];
     @endphp

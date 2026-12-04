@@ -24,7 +24,7 @@ class PedidoController extends Controller
      */
     public function index(Request $request): JsonResponse
     {
-        $pedidos = Pedido::where('user_id', $request->user()->id)
+        $pedidos = Pedido::where('user_id', $request->user()->id_usuario ?? $request->user()->id)
             ->with('detallesPedido')
             ->latest()
             ->get();

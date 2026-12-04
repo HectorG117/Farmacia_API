@@ -7,6 +7,7 @@ use App\Http\Controllers\Api\V1\Client\ApartadoController as ClientApartadoContr
 use App\Http\Controllers\Api\V1\Client\AuthController as ClientAuthController;
 use App\Http\Controllers\Api\V1\Client\CatalogoController as ClientCatalogoController;
 use App\Http\Controllers\Api\V1\Client\FavoritoController as ClientFavoritoController;
+use App\Http\Controllers\Api\V1\Client\PagoController as ClientPagoController;
 use App\Http\Controllers\Api\V1\Client\InformacionController as ClientInformacionController;
 use App\Http\Controllers\Api\V1\Client\PedidoController as ClientPedidoController;
 use App\Http\Controllers\Api\V1\Client\ProfileController as ClientProfileController;
@@ -89,6 +90,10 @@ Route::prefix('v1')->middleware('api.v1')->group(function () {
             Route::get('/favoritos', [ClientFavoritoController::class, 'index']);
             Route::post('/favoritos', [ClientFavoritoController::class, 'store']);
             Route::delete('/favoritos/{producto}', [ClientFavoritoController::class, 'destroy'])->whereNumber('producto');
+
+            Route::post('/pagos', [ClientPagoController::class, 'store']);
+            Route::get('/pagos', [ClientPagoController::class, 'index']);
+            Route::get('/pagos/usuario/{usuarioId}', [ClientPagoController::class, 'porUsuario'])->whereNumber('usuarioId');
         });
     });
 

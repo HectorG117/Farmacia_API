@@ -6,6 +6,7 @@ use App\Http\Controllers\AdminRecordController;
 use App\Http\Controllers\CitaController;
 use App\Http\Controllers\ClienteAuthController;
 use App\Http\Controllers\ClientePortalController;
+use App\Http\Controllers\ClientePagoController;
 use App\Http\Controllers\DoctorAuthController;
 use App\Http\Controllers\DoctorPortalController;
 use App\Http\Controllers\DoctorRecetaController;
@@ -94,6 +95,10 @@ Route::middleware('auth:cliente')->prefix('cliente')->name('cliente.')->group(fu
     Route::get('/recetas/{id}', [ClientePortalController::class, 'receta'])->whereNumber('id')->name('recetas.show');
     Route::get('/recetas/{id}/compra', [ClientePortalController::class, 'editarCompra'])->whereNumber('id')->name('recetas.edit');
     Route::put('/recetas/{id}/compra', [ClientePortalController::class, 'actualizarCompra'])->whereNumber('id')->name('recetas.update');
+
+    Route::get('/pagos', [ClientePagoController::class, 'index'])->name('pagos.index');
+    Route::post('/pagos/procesar', [ClientePagoController::class, 'procesar'])->name('pagos.procesar');
+    Route::post('/pagos/pedido-prueba', [ClientePagoController::class, 'crearPedidoPrueba'])->name('pagos.pedido-prueba');
 });
 
 /*
