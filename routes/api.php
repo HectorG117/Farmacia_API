@@ -9,6 +9,7 @@ use App\Http\Controllers\Api\V1\Client\CatalogoController as ClientCatalogoContr
 use App\Http\Controllers\Api\V1\Client\FavoritoController as ClientFavoritoController;
 use App\Http\Controllers\Api\V1\Client\PagoController as ClientPagoController;
 use App\Http\Controllers\Api\V1\Client\InformacionController as ClientInformacionController;
+use App\Http\Controllers\Api\V1\Client\MercadoPagoController as ClientMercadoPagoController;
 use App\Http\Controllers\Api\V1\Client\PedidoController as ClientPedidoController;
 use App\Http\Controllers\Api\V1\Client\ProfileController as ClientProfileController;
 use App\Http\Controllers\Api\V1\Client\RecetaPublicaController as ClientRecetaPublicaController;
@@ -49,8 +50,14 @@ Route::prefix('v1')->middleware('api.v1')->group(function () {
     Route::prefix('client')->group(function () {
 
         // --- Endpoints Públicos ---
-        Route::post('/register', [ClientAuthController::class, 'register']);
-        Route::post('/login', [ClientAuthController::class, 'login']);
+        // Registro protegido con reCAPTCHA (proyecto final)
+        Route::post('/register', [ClientAuthController::class, 'register'])
+            ->middleware(['throttle:10,1,registro-cliente', 'recaptcha']);
+        Route::post('/login', [ClientAuthController::class, 'login'])->middleware('throttle:10,1,login-cliente');
+        // Inicio de sesión con Google (OAuth 2.0) -> token Sanctum
+        Route::post('/auth/google', [ClientAuthController::class, 'google'])->middleware('throttle:20,1,login-google');
+        // Aviso servidor-a-servidor de Mercado Pago (sin token; el pago se vuelve a consultar a la API)
+        Route::post('/pagos/mercadopago/webhook', [ClientMercadoPagoController::class, 'webhook']);
         // Actividad 5.3: consumo público (sin Authorization: Bearer) desde el cliente final
         Route::get('/catalogo', [ClientCatalogoController::class, 'index']);
         Route::get('/catalogo/{id}', [ClientCatalogoController::class, 'show'])->whereNumber('id');
@@ -71,6 +78,9 @@ Route::prefix('v1')->middleware('api.v1')->group(function () {
             // Gestión de Perfil Propio
             Route::get('/perfil', [ClientProfileController::class, 'show']);
             Route::match(['put', 'patch'], '/perfil', [ClientProfileController::class, 'update']);
+            // Foto de perfil en Cloudinary
+            Route::post('/perfil/avatar', [ClientProfileController::class, 'subirAvatar']);
+            Route::delete('/perfil/avatar', [ClientProfileController::class, 'eliminarAvatar']);
 
             // Gestión de Registros / Pedidos Propios (Data Ownership)
             Route::get('/mis-registros', [ClientPedidoController::class, 'index']);
@@ -91,6 +101,10 @@ Route::prefix('v1')->middleware('api.v1')->group(function () {
             Route::post('/favoritos', [ClientFavoritoController::class, 'store']);
             Route::delete('/favoritos/{producto}', [ClientFavoritoController::class, 'destroy'])->whereNumber('producto');
 
+            // Mercado Pago Checkout Pro: la confirmación de pago está protegida con reCAPTCHA
+            Route::post('/pagos/mercadopago/preferencia', [ClientMercadoPagoController::class, 'preferencia'])
+                ->middleware('recaptcha');
+            Route::post('/pagos/mercadopago/confirmar', [ClientMercadoPagoController::class, 'confirmar']);
             Route::post('/pagos', [ClientPagoController::class, 'store']);
             Route::get('/pagos', [ClientPagoController::class, 'index']);
             Route::get('/pagos/usuario/{usuarioId}', [ClientPagoController::class, 'porUsuario'])->whereNumber('usuarioId');

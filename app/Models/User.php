@@ -25,6 +25,9 @@ class User extends Authenticatable
         'email',
         'password',
         'role',
+        'google_id',
+        'avatar_url',
+        'avatar_public_id',
     ];
 
     /**

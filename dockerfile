@@ -1,38 +1,34 @@
-# Imagen base de PHP con extensiones necesarias
-FROM php:8.2-fpm
+# Imagen de producción para Railway (también funciona en Render)
+FROM php:8.2-cli
 
-# Instalar dependencias del sistema
-RUN apt-get update && apt-get install -y \
-    git unzip zip curl \
-    && docker-php-ext-install pdo pdo_mysql
+# Dependencias del sistema y extensiones de PHP (MySQL, zip, intl para fechas)
+RUN apt-get update && apt-get install -y --no-install-recommends \
+        git unzip zip curl libzip-dev libicu-dev \
+    && docker-php-ext-install pdo pdo_mysql zip intl bcmath \
+    && rm -rf /var/lib/apt/lists/*
 
-# Instalar Node.js 20 y npm
+# Node.js 20 (solo para compilar los assets de Vite del panel web)
 RUN curl -fsSL https://deb.nodesource.com/setup_20.x | bash - \
-    && apt-get install -y nodejs
+    && apt-get install -y nodejs && rm -rf /var/lib/apt/lists/*
 
-# Copiar Composer
 COPY --from=composer:2 /usr/bin/composer /usr/bin/composer
 
-WORKDIR /var/www/html
+# Límites de subida para imágenes (avatar en Cloudinary)
+RUN printf "upload_max_filesize=8M\npost_max_size=10M\nmemory_limit=256M\n" > /usr/local/etc/php/conf.d/farmacia.ini
 
-# Copiar proyecto
+WORKDIR /var/www/html
 COPY . .
 
-# Instalar dependencias PHP
-RUN composer install --no-dev --optimize-autoloader
+RUN composer install --no-dev --optimize-autoloader --no-interaction
+RUN npm install --no-audit --no-fund && npm run build
 
-# Instalar dependencias de npm y compilar Tailwind/Vite
-RUN npm install
-RUN npm run build
+RUN mkdir -p storage/framework/cache storage/framework/sessions storage/framework/views storage/logs bootstrap/cache \
+    && chown -R www-data:www-data storage bootstrap/cache \
+    && chmod -R 775 storage bootstrap/cache
 
-# Permisos
-RUN chown -R www-data:www-data storage bootstrap/cache
-
-# Exponer el puerto del servidor interno de Laravel
 EXPOSE 8080
 
-# Comando de inicio:
-# Ejecutamos PHP-FPM en segundo plano y Laravel en primer plano
-CMD php-fpm -D && php artisan serve --host=0.0.0.0 --port=8080
-
-
+# Railway asigna el puerto en la variable $PORT (ver deploy/start.sh):
+# migraciones, enlace de storage, caché de configuración y servidor.
+RUN sed -i 's/\r$//' deploy/start.sh && chmod +x deploy/start.sh
+CMD ["sh", "deploy/start.sh"]

@@ -12,6 +12,8 @@ return Application::configure(basePath: dirname(__DIR__))
         web: __DIR__.'/../routes/web.php',
         api: __DIR__.'/../routes/api.php',
         commands: __DIR__.'/../routes/console.php',
+        // Ruta de salud para Railway (healthcheck)
+        health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->alias([
@@ -20,7 +22,13 @@ return Application::configure(basePath: dirname(__DIR__))
 
             // API v1 (actividad 4.2): Accept JSON + respuestas 400 / 413 / 415 antes del controlador
             'api.v1' => \App\Http\Middleware\PrepararSolicitudApi::class,
+
+            // Proyecto final: protege formularios críticos con Google reCAPTCHA v2 -> ->middleware('recaptcha')
+            'recaptcha' => \App\Http\Middleware\VerificarRecaptcha::class,
         ]);
+
+        // Railway/Render entregan la petición a través de un proxy HTTPS
+        $middleware->trustProxies(at: '*');
 
         // Sin vistas ni páginas de login: a quien no envía un token válido se le responde 401 en JSON
         $middleware->redirectGuestsTo(fn () => null);
