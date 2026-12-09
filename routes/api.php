@@ -259,8 +259,8 @@ Route::middleware(['auth:sanctum', 'rol:admin'])->group(function () {
         Route::get('/historial-transacciones/{id}', [HistorialTransaccionController::class, 'show'])->whereNumber('id');
 
         foreach ($modulos as $modulo) {
-            Route::get("/{$modulo}", [AdminRecordController::class, 'index'])->name("admin.{$modulo}.index");
-            Route::get("/{$modulo}/{id}", [AdminRecordController::class, 'show'])->whereNumber('id')->name("admin.{$modulo}.show");
+            Route::get("/{$modulo}", [AdminRecordController::class, 'index'])->name("api.{$modulo}.index");
+            Route::get("/{$modulo}/{id}", [AdminRecordController::class, 'show'])->whereNumber('id')->name("api.{$modulo}.show");
         }
     });
 
@@ -285,8 +285,8 @@ Route::middleware(['auth:sanctum', 'rol:admin'])->group(function () {
         Route::put('/historial-transacciones/{id}', [HistorialTransaccionController::class, 'update'])->whereNumber('id');
 
         foreach ($modulos as $modulo) {
-            Route::post("/{$modulo}", [AdminRecordController::class, 'store'])->name("admin.{$modulo}.store");
-            Route::put("/{$modulo}/{id}", [AdminRecordController::class, 'update'])->whereNumber('id')->name("admin.{$modulo}.update");
+            Route::post("/{$modulo}", [AdminRecordController::class, 'store'])->name("api.{$modulo}.store");
+            Route::put("/{$modulo}/{id}", [AdminRecordController::class, 'update'])->whereNumber('id')->name("api.{$modulo}.update");
         }
     });
 
@@ -310,7 +310,7 @@ Route::middleware(['auth:sanctum', 'rol:admin'])->group(function () {
         Route::delete('/historial-transacciones/{id}', [HistorialTransaccionController::class, 'destroy'])->whereNumber('id');
 
         foreach ($modulos as $modulo) {
-            Route::delete("/{$modulo}/{id}", [AdminRecordController::class, 'destroy'])->whereNumber('id')->name("admin.{$modulo}.destroy");
+            Route::delete("/{$modulo}/{id}", [AdminRecordController::class, 'destroy'])->whereNumber('id')->name("api.{$modulo}.destroy");
         }
 
         Route::apiResource('roles', RolController::class)->parameters(['roles' => 'id'])->where(['id' => '[0-9]+']);
